@@ -12,7 +12,7 @@ A flight through a neon city at night, built with three.js. You only turn left a
 
 Pass within 3 m of a wall and the thread glows, with a chime that climbs each time. Five of those fill your boost. Fire it and you break the sound barrier for three seconds, and go straight through whatever is in the way. Ten near misses in a row, without hitting anything, make a stitch worth 500 m.
 
-You have three lives. After the third hit you see the city from above, with your whole route threaded through it. Drag to follow it, or tap to fly again.
+You have three lives. After the third hit you see the city from above, and follow your thread through it from the start to where the ship stopped. Drag to look around, or tap to fly again.
 
 | | Touch | Tilt | Keyboard |
 | --- | --- | --- | --- |

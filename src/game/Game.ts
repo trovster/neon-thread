@@ -30,9 +30,9 @@ const THREAD = 400
 const TIP = 1
 /** Past this much bank, the wing tips leave lines. */
 const VORTEX = 25 / 60 * LEAN
-/** After the last hit: seconds until it goes dark, and until it starts to follow the thread back. */
+/** After the last hit: seconds until it goes dark, and until it starts to follow the thread to the ship. */
 const ENDS = 0.55
-const REST = 2.4
+const REST = 1
 /** Looking down on the route: metres of it on screen, and how far from straight down. */
 const SPAN = 780
 const TIPPED = 17 * Math.PI / 180
@@ -340,8 +340,9 @@ export class Game {
     this.thread.mesh.visible = this.shock.root.visible = false; for (const t of this.tips) t.mesh.visible = false
     this.sparks.clear(); ship.visible = true
     // Clear of the results: they're above and below on a wide screen, and take more of a tall one.
-    const wide = this.camera.aspect >= 1, from = run.flight.s - SPAN * (wide ? 0.36 : 0.06), to = Math.min(from, run.start + SPAN * (wide ? 0.36 : 0.22))
-    Object.assign(above, { on: true, span: SPAN, s: from, from, to, time: 0, gliding: true }); this.row = NaN
+    const wide = this.camera.aspect >= 1, to = run.flight.s - SPAN * (wide ? 0.36 : 0.06), from = Math.min(to, run.start + SPAN * (wide ? 0.36 : 0.22))
+    // It opens where you set off, and ends with the ship. With *Reduce motion* it opens there.
+    Object.assign(above, { on: true, span: SPAN, s: this.calm.matches ? to : from, from, to, time: 0, gliding: true }); this.row = NaN
     this.show('over')
   }
   /** Follows a drag along the route, or across the screen's own way round. */
@@ -354,7 +355,7 @@ export class Game {
   private overlook(dt: number) {
     const { above, camera, run, ship } = this, wide = camera.aspect >= 1, fov = 34, tan = Math.tan(fov / 2 * Math.PI / 180)
     above.time += dt
-    if (above.gliding && !this.calm.matches && this.state === 'over') { const long = clamp((above.from - above.to) / 420, 3, 18), t = clamp((above.time - REST) / long, 0, 1); above.s = lerp(above.from, above.to, t * t * (3 - 2 * t)) }
+    if (above.gliding && !this.calm.matches && this.state === 'over') { const long = clamp((above.to - above.from) / 420, 3, 18), t = clamp((above.time - REST) / long, 0, 1); above.s = lerp(above.from, above.to, t * t * (3 - 2 * t)) }
     const row = Math.floor(above.s / ROW), half = Math.ceil((above.span * 0.62 + 160) / ROW); if (row !== this.row) { this.row = row; this.city.build(run.city, row - half, row + half, true) }
     const away = above.span / 2 / tan / (wide ? camera.aspect : 1), low = this.state === 'over' && wide ? 0.05 * above.span / camera.aspect : 0, line = run.city.line(Math.max(0, above.s)) * 0.6
     // `low` moves the route up, clear of the results.
@@ -369,6 +370,7 @@ export class Game {
   /** The picture on screen with the logo and the distance on it, to share or keep. */
   private async share() {
     const { renderer, run } = this, view = renderer.domElement, logo = document.querySelector<HTMLImageElement>('#title img')!, c = document.createElement('canvas'), x = c.getContext('2d')!
+    if (this.above.gliding) { this.above.gliding = false; this.above.s = this.above.to } // the picture has the ship in it
     this.draw(0); c.width = view.width; c.height = view.height; x.drawImage(view, 0, 0)
     const u = Math.min(c.width, c.height * 1.4) / 100, wide = u * 34, tall = wide * logo.naturalHeight / logo.naturalWidth
     x.drawImage(logo, u * 4, u * 4, wide, tall); x.fillStyle = '#f2f6ff'; x.shadowColor = '#060818'; x.shadowBlur = u * 2; x.textAlign = 'right'; x.textBaseline = 'bottom'
