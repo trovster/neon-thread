@@ -1,0 +1,12 @@
+{
+  "name": "Neon Thread",
+  "short_name": "Neon Thread",
+  "description": "Thread the city at light speed.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0720",
+  "theme_color": "#0b0720",
+  "icons": []
+}
