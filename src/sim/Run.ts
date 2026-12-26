@@ -3,6 +3,7 @@ import type { Block } from './City.ts'
 import { Flight, STEP } from './Flight.ts'
 import { ease } from './Noise.ts'
 
+/** To start with. Each new district is worth another. */
 export const LIVES = 3
 /** Metres from the side of the ship to a wall that count as threading it. */
 export const NEAR = 3
@@ -34,7 +35,7 @@ export type Moment =
   | { kind: 'hit' | 'over' | 'break'; block: Block }
   | { kind: 'district'; n: number; lap: number }
 
-/** One go, from the first metre to the third hit. The same seed and the same steering always give the same run. */
+/** One go, from the first metre until you run out of lives. The same seed and the same steering always give the same run. */
 export class Run {
   readonly city: City
   readonly flight: Flight
@@ -109,7 +110,7 @@ export class Run {
     const l = this.path.at(-1)!
     if (to - l.s >= POINT) this.path.push({ x, s: to, heat: this.heat, bead: false })
     const d = district(to)
-    if (d.start !== this.place) { this.place = d.start; this.moments.push({ kind: 'district', n: d.n, lap: d.lap }) }
+    if (d.start !== this.place) { this.place = d.start; this.lives++; this.moments.push({ kind: 'district', n: d.n, lap: d.lap }) }
   }
 
   private thread(block: Block, side: number, gap: number) {

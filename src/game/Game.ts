@@ -66,7 +66,7 @@ export class Game {
   private coarse: boolean
 
   private before = { x: 0, s: 0, bank: 0 }
-  private view = { x: 0, yaw: 0, roll: 0, rush: 0, jolt: 0, set: false }
+  private view = { x: 0, yaw: 0, roll: 0, rush: 0, jolt: 0, solid: 1, set: false }
   private row = NaN
   private trail = Array.from({ length: 130 }, () => new Vector3())
   private ends: { at: Vector3; strength: number; time: number }[][] = [[], []]
@@ -146,7 +146,7 @@ export class Game {
   private begin() {
     const { seed, start } = this.chosen
     this.run = new Run(seed, start); this.before = { x: this.run.flight.x, s: start, bank: 0 }
-    this.accumulator = 0; this.row = NaN; this.view.set = false; this.view.rush = this.view.jolt = 0; this.above.on = false; this.beaten = !this.target
+    this.accumulator = 0; this.row = NaN; this.view.set = false; this.view.rush = this.view.jolt = 0; this.view.solid = 1; this.above.on = false; this.beaten = !this.target
     this.ends = [[], []]; this.sparks.clear(); this.ship.visible = true; this.thread.colour(this.profile.thread); this.shock.update(-1, 0)
     this.route.mesh.visible = this.beads.visible = false
   }
@@ -198,7 +198,7 @@ export class Game {
     else if (m.kind === 'district') {
       sound?.district(m.n)
       const fresh = this.counts && m.lap === 0 && m.n > this.profile.reached
-      ui.toast(DISTRICTS[m.n]!.name, fresh ? `New thread: ${THREADS[m.n]!.name}` : '', 3)
+      ui.toast(DISTRICTS[m.n]!.name, fresh ? `Extra life · New thread: ${THREADS[m.n]!.name}` : 'Extra life', 3)
       if (fresh) { this.profile.reached = m.n; saveProfile(this.profile) }
     }
   }
@@ -298,7 +298,9 @@ export class Game {
     this.city.follow(camera.position.x, camera.position.y, camera.position.z)
 
     const y = HEIGHT + Math.sin(time * 1.9) * 0.08
-    ship.update(x, y, s, bank, Math.atan2(flight.vx, flight.speed) * 1.1, run.safe > 0 && !boosting, view.rush)
+    // In and out twice a second while nothing can hit you, and solid again as that runs out.
+    view.solid += ((run.safe > 0 && !boosting ? 0.5 + 0.5 * Math.cos(run.safe * Math.PI * 4) : 1) - view.solid) * ease(20, dt)
+    ship.update(x, y, s, bank, Math.atan2(flight.vx, flight.speed) * 1.1, view.solid, view.rush)
     this.shock.root.position.set(x, y, -s); this.shock.update(run.boosting, BOOST - run.boosting + 0.4)
     this.spin(y, s, bank, !run.over)
 
@@ -363,7 +365,7 @@ export class Game {
     camera.position.set(V.x + (wide ? Math.sin(TIPPED) * away : 0), Math.cos(TIPPED) * away, V.z + (wide ? 0 : Math.sin(TIPPED) * away)); camera.lookAt(V); camera.up.set(0, 1, 0)
     this.lens(fov, 20); this.city.follow(camera.position.x, camera.position.y, camera.position.z)
     const { x, s, bank, vx, speed } = run.flight, turn = Math.atan2(vx, speed), nose = 30
-    ship.update(x + Math.sin(turn) * nose, HEIGHT, s + Math.cos(turn) * nose, bank * 0.5, turn, false, 0.6)
+    ship.update(x + Math.sin(turn) * nose, HEIGHT, s + Math.cos(turn) * nose, bank * 0.5, turn, 1, 0.6)
     // Lifted straight towards you, so it clears the towers and still sits at the end of the route.
     ship.root.position.lerp(camera.position, 0.4); ship.big = 15 * 0.6
   }

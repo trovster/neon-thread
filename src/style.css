@@ -81,8 +81,9 @@ kbd { display: inline-block; min-width: 1.8em; padding: 0 0.4em; border: 1px sol
 #hud::before { content: ''; position: absolute; inset: -40px -60px -30px -60px; background: radial-gradient(closest-side, rgb(11 7 32 / 0.66), transparent); }
 #hud > * { position: relative; }
 #score { font-size: clamp(34px, 6vh, 46px); font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
-#lives { display: flex; gap: 6px; margin-top: 7px; }
+#lives { display: flex; flex-wrap: wrap; gap: 6px; max-width: 176px; margin-top: 7px; }
 #lives svg { width: 30px; height: 18px; fill: var(--blue); filter: drop-shadow(0 0 5px rgb(70 216 255 / 0.75)); transition: opacity 0.4s, scale 0.4s; }
+@starting-style { #lives svg { opacity: 0; scale: 1.8; } }
 #lives .gone { opacity: 0.22; scale: 0.8; filter: none; fill: var(--pale); }
 [data-state='playing'] #hud, [data-state='paused'] #hud, [data-state='ending'] #hud { opacity: 1; }
 
@@ -134,4 +135,4 @@ kbd { display: inline-block; min-width: 1.8em; padding: 0 0.4em; border: 1px sol
   /* Beside the boost, clear of the ship. */
   #hint { right: calc(50% + 48px); bottom: calc(26px + var(--bottom)); padding: 0 8px 0 calc(16px + var(--left)); font-size: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .screen, #hud, #toast, #hint, #boost { transition-duration: 0.01s; } }
+@media (prefers-reduced-motion: reduce) { .screen, #hud, #lives svg, #toast, #hint, #boost { transition-duration: 0.01s; } }

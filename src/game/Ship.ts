@@ -1,4 +1,5 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, Vector3 } from 'three'
+import type { Material } from 'three'
 import { shared } from './Districts.ts'
 
 type P = readonly [number, number, number]
@@ -35,7 +36,8 @@ export function halo() {
 export class Ship {
   readonly root = new Group()
   private body = new Group()
-  private skin: MeshStandardMaterial[]
+  /** Everything it's painted with, and how solid that is to begin with. */
+  private skin: { material: Material; solid: number }[] = []
   private flames: Sprite[] = []
   private above = new HemisphereLight('#ffffff', '#3a4a80', 1.5)
   private left = new DirectionalLight('#ffffff', 3)
@@ -43,7 +45,6 @@ export class Ship {
   constructor() {
     const paint = (color: string) => new MeshStandardMaterial({ color, metalness: 0.08, roughness: 0.5, flatShading: true, transparent: true, side: DoubleSide })
     const hull = paint('#c3cdee'), wing = paint('#e6ebfb'), dark = paint('#15161f'), glass = new MeshStandardMaterial({ color: '#0b1a2c', metalness: 0.9, roughness: 0.1, emissive: '#155a78', emissiveIntensity: 0.5, transparent: true, side: DoubleSide })
-    this.skin = [hull, wing, dark, glass]
     this.body.add(new Mesh(faces(HULL), hull), new Mesh(faces(WING), wing), new Mesh(faces(GLASS), glass), new Mesh(faces(TRIM), new MeshBasicMaterial({ color: new Color('#ff4f8a').multiplyScalar(2.2), side: DoubleSide })))
     const map = halo()
     for (const x of [-0.45, 0.45]) {
@@ -52,15 +53,17 @@ export class Ship {
       const flame = new Sprite(new SpriteMaterial({ map, color: '#ff9a5a', blending: AdditiveBlending, depthWrite: false, opacity: 0.8 })); flame.position.set(x, 0.08, 4.1); this.flames.push(flame)
       this.body.add(pipe, fire, flame)
     }
+    const seen = new Set<Material>(); this.body.traverse(o => { if (o instanceof Mesh || o instanceof Sprite) seen.add(o.material as Material) })
+    for (const material of seen) { material.transparent = true; this.skin.push({ material, solid: material.opacity }) }
     this.body.scale.setScalar(SCALE)
     this.left.position.set(-0.7, 0.9, 0.7); this.right.position.set(0.9, 0.3, 0.2)
     this.root.add(this.body, this.above, this.left, this.right)
     this.body.rotation.order = 'YXZ'
   }
-  /** `ghost` is half see-through, while nothing can hit you. `power` is how hard the engines burn. */
-  update(x: number, y: number, s: number, bank: number, yaw: number, ghost: boolean, power: number) {
+  /** `solid` is 0 to 1: it fades in and out while nothing can hit you. `power` is how hard the engines burn. */
+  update(x: number, y: number, s: number, bank: number, yaw: number, solid: number, power: number) {
     this.big = 1; this.root.position.set(x, y, -s); this.body.rotation.set(0.05, -yaw, -bank)
-    for (const m of this.skin) { m.opacity += ((ghost ? 0.38 : 1) - m.opacity) * 0.2; m.depthWrite = m.opacity > 0.9 }
+    for (const m of this.skin) m.material.opacity = m.solid * solid
     for (const f of this.flames) f.scale.setScalar(1.5 + power * 1.6 + Math.sin(shared.uTime.value * 47 + f.position.x * 9) * 0.12)
     this.above.color.copy(shared.uGlow.value); this.left.color.copy(shared.uGlow.value).lerp(WHITE, 0.45)
   }

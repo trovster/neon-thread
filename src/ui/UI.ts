@@ -36,7 +36,13 @@ export class UI {
     const s = this.shown, whole = Math.floor(score), t = Math.floor(target), b = Math.round(boost * 200)
     if (whole !== s.score) { s.score = whole; $('score').textContent = metres(whole) }
     if (t !== s.target) { s.target = t; $('target').textContent = t ? `Target ${metres(t)}` : '' }
-    if (lives !== s.lives) { s.lives = lives; $('lives').setAttribute('aria-label', `${lives} of ${LIVES} lives left`); [...$('lives').children].forEach((c, i) => c.classList.toggle('gone', i >= lives)) }
+    if (lives !== s.lives) {
+      // One ship each. The first three stay when they're gone, and any more come and go.
+      const row = $('lives'); s.lives = lives; row.setAttribute('aria-label', lives === 1 ? '1 life left' : `${lives} lives left`)
+      while (row.children.length > Math.max(LIVES, lives)) row.lastElementChild!.remove()
+      while (row.children.length < lives) row.append(row.firstElementChild!.cloneNode(true));
+      [...row.children].forEach((c, i) => c.classList.toggle('gone', i >= lives))
+    }
     if (b !== s.boost) { s.boost = b; this.meter.style.strokeDasharray = `${b / 2} 100` }
     if (state !== s.state) { s.state = state; $('boost').dataset.state = state }
   }

@@ -17,8 +17,15 @@ test('full lock takes a quarter of a second, and a fifth to straighten up', () =
 test('the edge of the city turns you back without a hit', () => { const run = bare(); fly(run, 20, 1); assert.ok(run.flight.x < EDGE - 4 && run.lives === LIVES) })
 test('the pilot flies 30 km from the start of every district without a scratch', () => {
   for (const [n, start] of START.entries()) for (let seed = 1; seed <= 6; seed++) {
-    const run = new Run(seed * 77 + n, start)
-    while (run.flight.s < start + 30000) { run.step(pilot(run.city, run.flight)); assert.equal(run.lives, LIVES, `seed ${seed}, district ${n}, ${run.flight.s.toFixed(0)} m`) }
+    const run = new Run(seed * 77 + n, start); let lives = LIVES
+    while (run.flight.s < start + 30000) { run.step(pilot(run.city, run.flight)); assert.ok(run.lives >= lives, `seed ${seed}, district ${n}, ${run.flight.s.toFixed(0)} m`); lives = run.lives }
+  }
+})
+test('each new district is worth a life, and starting in one is not', () => {
+  for (const [n, start] of START.entries()) {
+    const run = new Run(5, start), seen = []; run.step(0); assert.equal(run.lives, LIVES)
+    while (run.flight.s < start + 19100) { run.step(pilot(run.city, run.flight)); for (const m of run.take()) if (m.kind === 'district') seen.push(m.n) }
+    assert.deepEqual(seen, [1, 2, 3, 4, 5].map(k => (n + k) % 5)); assert.equal(run.lives, LIVES + 5)
   }
 })
 test('the same steering gives the same run', () => {
