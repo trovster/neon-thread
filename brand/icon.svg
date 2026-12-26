@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+  <linearGradient id="sk" x1="0" x2="0" y1="0" y2="1">
+  <stop stop-color="#5a1650"/>
+  <stop offset=".62" stop-color="#ff5a6e"/>
+  <stop offset="1" stop-color="#2a0d3a"/>
+  </linearGradient>
+  <filter id="g" x="-50%" y="-50%" width="200%" height="200%">
+  <feGaussianBlur stdDeviation="26"/>
+  </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sk)"/>
+  <path fill="#8a2350" d="M330 360h120v400H330zM590 280h110v480H590z"/>
+  <path fill="#120a28" d="M0 0h300v1024H0zM724 0h300v1024H724z"/>
+  <g fill="#35d6ff">
+  <path d="M90 150h110v36H90zM90 236h110v36H90zM90 322h110v36H90z"/>
+  </g>
+  <g fill="#ffb23f">
+  <path d="M824 150h110v36H824zM824 236h110v36H824zM824 322h110v36H824z"/>
+  </g>
+ <g transform="rotate(-16 512 600)">
+  <path d="M462 640 Q440 860 330 1100H470Q520 860 512 640zM562 640Q584 860 694 1100H554Q504 860 512 640z" fill="#ff7a3c" filter="url(#g)"/>
+  <path d="M470 640 Q452 860 380 1100H440Q500 860 500 640zM554 640Q572 860 644 1100H584Q524 860 524 640z" fill="#ffd9a0"/>
+  <path fill="#f4f6ff" d="M512 400 590 560 880 640 910 730 870 700 600 690 560 720H464L424 690 154 700 114 730 144 640 434 560z"/>
+  <path fill="#8f9cc8" d="M512 400 590 560 600 690 560 720H512z"/>
+  <circle cx="470" cy="668" r="34" fill="#ff7a3c"/>
+  <circle cx="554" cy="668" r="34" fill="#ff7a3c"/>
+  </g>
+</svg>
