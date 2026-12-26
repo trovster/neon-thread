@@ -2,7 +2,9 @@
 
 > **Thread the city at light speed.**
 
-Not built yet. It will be playable at https://neon-thread.games.trovster.com
+[![Play Neon Thread](play-the-game.svg)](https://neon-thread.games.trovster.com)
+
+Not built yet.
 
 ```bash
 npm install
