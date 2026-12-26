@@ -5,6 +5,8 @@
 > **Thread the city at light speed.**
 
 [![Play Neon Thread](play-the-game.svg)](https://neon-thread.games.trovster.com)
+<br>
+[Find out more](https://games.trovster.com/neon-thread/)
 
 A flight through a neon city at night, built with three.js. You only turn left and right: the ship does the rest, and it gets faster the further you go. Your light trails out behind you, stitched between the towers.
 
