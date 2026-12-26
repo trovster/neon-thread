@@ -1,8 +1,8 @@
 # Neon Thread
 
-"Thread the city at light speed."
+> **Thread the city at light speed.**
 
-Playable at https://neon-thread.games.trovster.com. See PLAN.md for the design.
+Not built yet. It will be playable at https://neon-thread.games.trovster.com
 
 ```bash
 npm install
